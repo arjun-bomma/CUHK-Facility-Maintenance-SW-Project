@@ -19,6 +19,9 @@ gem "sqlite3", "~> 2.10"
 gem "puma", "6.6.1"
 gem "webrick", "~> 1.8"   # pure-ruby fallback for local dev
 
+# Windows timezone database (pure Ruby, no native build)
+gem "tzinfo-data", platforms: %i[windows jruby]
+
 # ---- Ruby-core native gems pinned to the versions shipped with Ruby 3.3.8 ----
 # (Rails declares these loosely, so Bundler otherwise grabs versions built for
 #  newer Rubies whose .so files cannot load on 3.3.8)

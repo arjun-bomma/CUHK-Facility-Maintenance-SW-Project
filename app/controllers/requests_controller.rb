@@ -27,10 +27,10 @@ class RequestsController < ApplicationController
     @request.status = "reported"
 
     if @request.save
-      redirect_to @request, notice: "Request submitted."
+      redirect_to request_path(@request), notice: "Request submitted."
     else
       @facilities = Facility.order(:name)
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 
@@ -52,9 +52,9 @@ class RequestsController < ApplicationController
     end
 
     if @request.update(request_params)
-      redirect_to @request, notice: "Request updated."
+      redirect_to request_path(@request), notice: "Request updated."
     else
-      render :edit, status: :unprocessable_entity
+      render :edit, status: :unprocessable_content
     end
   end
 
@@ -64,9 +64,9 @@ class RequestsController < ApplicationController
     return render_forbidden unless can_assign_request?(@request)
 
     if @request.assign!(current_user)
-      redirect_to @request, notice: "Request assigned to you."
+      redirect_to request_path(@request), notice: "Request assigned to you."
     else
-      redirect_to @request, alert: "Request could not be assigned."
+      redirect_to request_path(@request), alert: "Request could not be assigned."
     end
   end
 
@@ -76,9 +76,9 @@ class RequestsController < ApplicationController
     return render_forbidden unless can_resolve_request?(@request)
 
     if @request.resolve!(current_user, params[:resolution_note])
-      redirect_to @request, notice: "Request resolved."
+      redirect_to request_path(@request), notice: "Request resolved."
     else
-      redirect_to @request, alert: "Resolution note (10+ chars) is required, and the request must be assigned."
+      redirect_to request_path(@request), alert: "Resolution note (10+ chars) is required, and the request must be assigned."
     end
   end
 
@@ -88,9 +88,9 @@ class RequestsController < ApplicationController
     return render_forbidden unless can_reopen_request?(@request)
 
     if @request.reopen!(current_user)
-      redirect_to @request, notice: "Request reopened."
+      redirect_to request_path(@request), notice: "Request reopened."
     else
-      redirect_to @request, alert: "Request could not be reopened."
+      redirect_to request_path(@request), alert: "Request could not be reopened."
     end
   end
 

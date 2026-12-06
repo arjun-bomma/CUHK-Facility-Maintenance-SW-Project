@@ -192,6 +192,8 @@ GEM
     tsort (0.2.0)
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
+    tzinfo-data (1.2026.6)
+      tzinfo (>= 1.0.0)
     uri (1.1.2)
     useragent (0.16.11)
     webrick (1.9.2)
@@ -231,6 +233,7 @@ DEPENDENCIES
   sqlite3 (~> 2.10)
   stringio (= 3.1.1)
   strscan (= 3.0.9)
+  tzinfo-data
   webrick (~> 1.8)
 
 RUBY VERSION

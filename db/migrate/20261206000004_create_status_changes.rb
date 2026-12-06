@@ -9,7 +9,5 @@ class CreateStatusChanges < ActiveRecord::Migration[8.1]
 
       t.datetime :created_at, null: false
     end
-
-    add_index :status_changes, :maintenance_request_id
   end
 end

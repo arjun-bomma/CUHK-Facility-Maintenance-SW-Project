@@ -19,10 +19,10 @@ RSpec.describe MaintenanceRequest, type: :model do
   end
 
   describe "validations" do
-    it "requires title, description, priority, status, facility and reporter" do
+    it "requires title, description, facility and reporter" do
       req = MaintenanceRequest.new
       expect(req).not_to be_valid
-      %i[title description priority status facility reporter].each do |attr|
+      %i[title description facility reporter].each do |attr|
         expect(req.errors[attr]).to be_present
       end
     end

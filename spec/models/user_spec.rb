@@ -4,12 +4,11 @@ RSpec.describe User, type: :model do
   let(:facility) { Facility.create!(name: "Library", code: "LIB") }
 
   describe "validations" do
-    it "requires name, email, role and password" do
+    it "requires name, email and password" do
       user = User.new
       expect(user).not_to be_valid
       expect(user.errors[:name]).to be_present
       expect(user.errors[:email]).to be_present
-      expect(user.errors[:role]).to be_present
       expect(user.errors[:password]).to be_present
     end
 

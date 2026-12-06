@@ -13,6 +13,9 @@
 !/log/.keep
 !/tmp/.keep
 
+# Test coverage output
+/coverage/
+
 # Storage
 /storage/*
 !/storage/.keep
