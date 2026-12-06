@@ -1,0 +1,32 @@
+<div class="pagehead">
+  <h1><%= @facility.name %></h1>
+  <span class="muted"><%= @facility.description %></span>
+</div>
+
+<%= form_with url: facility_path(@facility), method: :get, class: "filters" do |f| %>
+  <%= f.select :status, options_for_select([["All statuses", ""]] + MaintenanceRequest::STATUSES.map { |s| [s.titleize, s] }, params[:status]) %>
+  <%= f.select :priority, options_for_select([["All priorities", ""]] + MaintenanceRequest::PRIORITIES.map { |p| [p.titleize, p] }, params[:priority]) %>
+  <%= f.search_field :q, value: params[:q], placeholder: "Search title or description" %>
+  <%= f.submit "Filter", class: "btn" %>
+<% end %>
+
+<% if @requests.any? %>
+  <table class="table">
+    <thead>
+      <tr><th>Title</th><th>Priority</th><th>Status</th><th>Assignee</th><th>Updated</th></tr>
+    </thead>
+    <tbody>
+      <% @requests.each do |r| %>
+        <tr>
+          <td><%= link_to r.title, request_path(r) %></td>
+          <td><%= priority_badge(r.priority) %></td>
+          <td><%= status_badge(r.status) %></td>
+          <td><%= r.assignee&.name || "—" %></td>
+          <td><%= time_ago_in_words(r.updated_at) %> ago</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p class="empty">No requests match your filters.</p>
+<% end %>

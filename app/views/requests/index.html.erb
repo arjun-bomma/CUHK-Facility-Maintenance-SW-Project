@@ -1,0 +1,40 @@
+<div class="pagehead">
+  <h1><%= current_user.staff? ? "#{current_user.facility&.name} Queue" : "My Requests" %></h1>
+  <% if current_user.reporter? %>
+    <%= link_to "New request", new_request_path, class: "btn btn--primary" %>
+  <% end %>
+</div>
+
+<%= form_with url: requests_path, method: :get, class: "filters" do |f| %>
+  <%= f.select :status, options_for_select([["All statuses", ""]] + @statuses.map { |s| [s.titleize, s] }, params[:status]) %>
+  <%= f.select :priority, options_for_select([["All priorities", ""]] + @priorities.map { |p| [p.titleize, p] }, params[:priority]) %>
+  <%= f.search_field :q, value: params[:q], placeholder: "Search title or description" %>
+  <%= f.submit "Filter", class: "btn" %>
+<% end %>
+
+<% if @requests.any? %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Facility</th>
+        <th>Priority</th>
+        <th>Status</th>
+        <th>Updated</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @requests.each do |r| %>
+        <tr>
+          <td><%= link_to r.title, request_path(r) %></td>
+          <td><%= r.facility.name %></td>
+          <td><%= priority_badge(r.priority) %></td>
+          <td><%= status_badge(r.status) %></td>
+          <td><%= time_ago_in_words(r.updated_at) %> ago</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p class="empty">No requests match your filters.</p>
+<% end %>

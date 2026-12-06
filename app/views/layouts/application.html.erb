@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CUHK Facility Maintenance</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/stylesheets/application.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <span class="brand">CUHK Facility Maintenance</span>
+      <nav class="nav">
+        <% if logged_in? %>
+          <span class="who"><%= current_user.name %> (<%= current_user.role %>)</span>
+          <%= link_to "Requests", requests_path, class: "nav__link" %>
+          <% if current_user.staff? && current_user.facility %>
+            <%= link_to "My Facility", facility_path(current_user.facility), class: "nav__link" %>
+          <% end %>
+          <%= button_to "Sign out", logout_path, method: :delete, class: "nav__button" %>
+        <% else %>
+          <%= link_to "Sign in", login_path, class: "nav__link" %>
+        <% end %>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <% if notice.present? %><div class="flash flash--notice"><%= notice %></div><% end %>
+    <% if alert.present? %><div class="flash flash--alert"><%= alert %></div><% end %>
+    <%= yield %>
+  </main>
+</body>
+</html>

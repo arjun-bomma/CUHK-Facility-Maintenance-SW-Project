@@ -1,0 +1,57 @@
+<div class="pagehead">
+  <h1><%= @request.title %></h1>
+  <%= status_badge(@request.status) %>
+</div>
+
+<div class="card">
+  <dl class="meta">
+    <dt>Facility</dt><dd><%= @request.facility.name %></dd>
+    <dt>Priority</dt><dd><%= priority_badge(@request.priority) %></dd>
+    <dt>Reported by</dt><dd><%= @request.reporter.name %></dd>
+    <dt>Assignee</dt><dd><%= @request.assignee&.name || "Unassigned" %></dd>
+  </dl>
+
+  <h2>Description</h2>
+  <p><%= simple_format(@request.description) %></p>
+
+  <% if @request.resolution_note.present? %>
+    <h2>Resolution</h2>
+    <p><%= simple_format(@request.resolution_note) %></p>
+  <% end %>
+</div>
+
+<div class="actions">
+  <% if current_user.reporter? && @request.status == "reported" %>
+    <%= link_to "Edit", edit_request_path(@request), class: "btn" %>
+  <% end %>
+
+  <% if current_user.staff? && %w[reported reopened].include?(@request.status) %>
+    <%= button_to "Assign to me", assign_request_path(@request), method: :post, class: "btn btn--primary" %>
+  <% end %>
+
+  <% if current_user.staff? && @request.status == "assigned" %>
+    <%= form_with url: resolve_request_path(@request), method: :post, class: "resolve" do |f| %>
+      <%= f.text_area :resolution_note, rows: 3, placeholder: "Resolution note (min 10 characters)", required: true %>
+      <%= f.submit "Resolve", class: "btn btn--primary" %>
+    <% end %>
+  <% end %>
+
+  <% if current_user.reporter? && @request.status == "resolved" %>
+    <%= button_to "Reopen", reopen_request_path(@request), method: :post, class: "btn btn--warn" %>
+  <% end %>
+</div>
+
+<h2>Status history</h2>
+<% if @request.status_changes.any? %>
+  <ol class="timeline">
+    <% @request.status_changes.each do |c| %>
+      <li>
+        <strong><%= c.from_status.titleize %> &rarr; <%= c.to_status.titleize %></strong>
+        by <%= c.actor.name %> &middot; <%= time_ago_in_words(c.created_at) %> ago
+        <% if c.note.present? %><p class="timeline__note"><%= c.note %></p><% end %>
+      </li>
+    <% end %>
+  </ol>
+<% else %>
+  <p class="empty">No status changes yet.</p>
+<% end %>

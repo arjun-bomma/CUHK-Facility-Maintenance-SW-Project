@@ -1,0 +1,18 @@
+#!/usr/bin/env ruby
+require "fileutils"
+
+APP_ROOT = File.expand_path("..", __dir__)
+
+def system!(*args)
+  system(*args) || abort("\n== Command #{args.join(" ")} failed ==")
+end
+
+FileUtils.chdir APP_ROOT do
+  puts "== Installing dependencies =="
+  system! "bundle install"
+
+  puts "== Preparing database =="
+  system! "bin/rails db:prepare"
+
+  puts "== Setup complete =="
+end

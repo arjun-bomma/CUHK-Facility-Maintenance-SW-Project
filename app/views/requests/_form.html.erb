@@ -1,0 +1,19 @@
+<div class="field">
+  <%= f.label :title %>
+  <%= f.text_field :title, required: true %>
+</div>
+
+<div class="field">
+  <%= f.label :facility_id, "Facility" %>
+  <%= f.collection_select :facility_id, @facilities, :id, :name, { prompt: "Select a facility" }, required: true %>
+</div>
+
+<div class="field">
+  <%= f.label :priority %>
+  <%= f.select :priority, MaintenanceRequest::PRIORITIES.map { |p| [p.titleize, p] } %>
+</div>
+
+<div class="field">
+  <%= f.label :description %>
+  <%= f.text_area :description, rows: 5, required: true %>
+</div>

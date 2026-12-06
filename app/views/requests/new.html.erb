@@ -1,0 +1,8 @@
+<h1>New request</h1>
+
+<div class="card card--narrow">
+  <%= form_with model: @request, url: requests_path do |f| %>
+    <%= render "form", f: f %>
+    <%= f.submit "Submit request", class: "btn btn--primary" %>
+  <% end %>
+</div>
