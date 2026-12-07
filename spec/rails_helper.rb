@@ -1,8 +1,6 @@
-require "spec_helper"
-ENV["RAILS_ENV"] ||= "test"
-require_relative "../config/environment"
-abort("The Rails environment is running in production mode!") if Rails.env.production?
-
+# SimpleCov must start BEFORE the Rails app is loaded so it can instrument
+# application code. Starting it after `config/environment` (as the old version
+# did) yields 0% coverage when the app is eager-loaded.
 require "simplecov"
 SimpleCov.start "rails" do
   add_filter "/spec/"
@@ -12,6 +10,11 @@ SimpleCov.start "rails" do
   add_filter "/bin/"
   minimum_coverage 80
 end
+
+require "spec_helper"
+ENV["RAILS_ENV"] ||= "test"
+require_relative "../config/environment"
+abort("The Rails environment is running in production mode!") if Rails.env.production?
 
 require "rspec/rails"
 
