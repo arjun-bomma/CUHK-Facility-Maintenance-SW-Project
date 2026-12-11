@@ -13,7 +13,7 @@ RSpec.describe "Requests authorization", type: :request do
 
     it "rejects forged ownership, assignment and state on edit and reports invalid input" do
       sign_in alice
-      sports # Create the second facility before rendering the form.
+      sports
       get edit_request_path(ticket)
       expect(response.body).to include("Sports")
       patch request_path(ticket), params: { maintenance_request: { title: "" } }

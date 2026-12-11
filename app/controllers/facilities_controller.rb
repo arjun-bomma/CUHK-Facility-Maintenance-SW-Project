@@ -3,7 +3,6 @@ class FacilitiesController < ApplicationController
 
   def show
     @facility = Facility.find(params[:id])
-    # Staff may only see their own facility's queue.
     return render_not_found unless @facility.id == current_user.facility_id
 
     @requests = @facility.maintenance_requests.includes(:assignee)

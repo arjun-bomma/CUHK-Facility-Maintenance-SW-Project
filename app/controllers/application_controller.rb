@@ -26,8 +26,6 @@ class ApplicationController < ActionController::Base
     redirect_to root_path, alert: "Reporter access required." unless current_user&.reporter?
   end
 
-  # --- request authorization (server-side; direct URLs are covered) ---
-
   def can_view_request?(req)
     return false unless logged_in?
     return req.facility_id == current_user.facility_id if current_user.staff?

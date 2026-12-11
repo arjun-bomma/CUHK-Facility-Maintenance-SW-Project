@@ -12,7 +12,6 @@ Rails.application.configure do
 
   config.active_record.dump_schema_after_migration = false
 
-  # Render/Railway terminate TLS and forward the proto header.
   config.assume_ssl = true
   config.force_ssl = true
 end

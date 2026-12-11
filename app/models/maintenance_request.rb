@@ -28,11 +28,6 @@ class MaintenanceRequest < ApplicationRecord
   scope :open,         -> { where(status: OPEN_STATUSES) }
   scope :newest_first, -> { order(created_at: :desc) }
 
-  # --------------------------------------------------------------------------
-  # State machine. Each method enforces a valid transition AND records an
-  # read-only StatusChange row. Check authority here as well as at the HTTP boundary.
-  # --------------------------------------------------------------------------
-
   def assign!(staff)
     return false unless %w[reported reopened].include?(status)
     return false unless staff&.staff? && staff.facility_id == facility_id

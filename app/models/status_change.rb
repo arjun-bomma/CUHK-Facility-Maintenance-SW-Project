@@ -5,7 +5,6 @@ class StatusChange < ApplicationRecord
   validates :from_status, presence: true, inclusion: { in: MaintenanceRequest::STATUSES }
   validates :to_status, presence: true, inclusion: { in: MaintenanceRequest::STATUSES }
 
-  # Audit rows are append-only: no update/destroy routes and no callbacks that mutate.
   default_scope { order(created_at: :asc, id: :asc) }
 
   def readonly?

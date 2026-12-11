@@ -53,7 +53,6 @@ class User < ApplicationRecord
     role == "staff"
   end
 
-  # Digest format: pbkdf2-sha256$<iterations>$<salt hex>$<hash hex>
   def self.digest_password(plain, salt: nil)
     salt ||= SecureRandom.hex(16)
     digest = OpenSSL::KDF.pbkdf2_hmac(

@@ -1,32 +1,25 @@
-# Dependencies / bundler
 /.bundle/
 /vendor/bundle/
 
-# Database files
 /db/*.sqlite3
 /db/*.sqlite3-*
 /db/*.sqlite3-*
 
-# Logs and temp
 /log/*
 /tmp/*
 !/log/.keep
 !/tmp/.keep
 
-# Test coverage output
 /coverage/
 
-# Storage
 /storage/*
 !/storage/.keep
 
-# Environment / secrets
 .env
 .env.*
 /config/master.key
 /config/credentials/*.key
 
-# OS / editor
 .DS_Store
 Thumbs.db
 *.swp

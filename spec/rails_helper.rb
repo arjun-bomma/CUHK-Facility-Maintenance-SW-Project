@@ -1,6 +1,3 @@
-# SimpleCov must start BEFORE the Rails app is loaded so it can instrument
-# application code. Starting it after `config/environment` (as the old version
-# did) yields 0% coverage when the app is eager-loaded.
 require "simplecov"
 SimpleCov.start "rails" do
   track_files "app/**/*.rb"

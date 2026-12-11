@@ -1,9 +1,3 @@
-# Seed six facilities, demo users and requests in every lifecycle state.
-# Original demo accounts (password: "password123"):
-#   reporter@example.com        (reporter)
-#   library.staff@cuhk.edu.hk   (staff, University Library)
-#   sports.staff@cuhk.edu.hk    (staff, Sports Centre)
-
 puts "Seeding facilities..."
 library = Facility.find_or_create_by!(code: "LIB") do |f|
   f.name = "University Library"
@@ -34,7 +28,6 @@ spo_staff = seed_user(email: "sports.staff@cuhk.edu.hk", name: "Jo Chan", role: 
 
 puts "Seeding requests..."
 
-# Build a request and walk it through the real state machine so the audit trail is realistic.
 def seed_request(reporter:, facility:, title:, description:, priority:, assignee: nil, resolve: false, reopen: false)
   existing = MaintenanceRequest.find_by(reporter: reporter, facility: facility, title: title)
   return existing if existing
@@ -80,7 +73,6 @@ seed_request(
   priority: "low", assignee: lib_staff, resolve: true, reopen: true
 )
 
-# Keep the original accounts and request IDs stable on existing installations.
 [
   ["LSK", "Lee Shau Kee Building", "lsk", "Jamie Wong", "Projector loses signal", "The projector in lecture room 2 goes blank every five minutes.", "medium"],
   ["SCI", "Science Centre", "science", "Taylor Ho", "Cooling failure in teaching lab", "The air conditioner in lab 3 blows warm air even at the lowest setting.", "high"],
