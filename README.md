@@ -6,7 +6,7 @@ Unofficial course demonstration. Use fictional data only.
 
 - [Source repository](https://github.com/arjun-bomma/CUHK-Facility-Maintenance-SW-Project)
 - [Open the live course demo](https://cuhk-facility-maintenance.onrender.com/login) on Render Free. The first request after inactivity may take a minute. Demo changes may reset when the instance restarts.
-- [Submission revision](https://github.com/arjun-bomma/CUHK-Facility-Maintenance-SW-Project/commit/1a0d6d4fb4bc61561de16b0b07c4c6fa781ac738) • [Passing CI for that exact SHA](https://github.com/arjun-bomma/CUHK-Facility-Maintenance-SW-Project/actions/runs/48784320003). Only README.md changed after the video recording.
+- [Final grading SHA and exact CI run](https://github.com/arjun-bomma/CUHK-Facility-Maintenance-SW-Project/blob/main/README.md#submission-evidence). The [cleaned code passed CI](https://github.com/arjun-bomma/CUHK-Facility-Maintenance-SW-Project/actions/runs/48786143465). Only documentation, comments and whitespace changed after recording.
 - [Passing GitHub Actions run for the demonstrated application](https://github.com/arjun-bomma/CUHK-Facility-Maintenance-SW-Project/actions/runs/48782764510) at commit `a4ac3b5d7375d88633d7fb77221c992b32e3cf29`. RSpec, Cucumber and coverage upload passed.
 
 ## What to try
@@ -90,3 +90,7 @@ The proposal anticipated PostgreSQL. This implementation uses SQLite, permitted 
 The application uses Rails conventions, Ruby OpenSSL, SQLite, Puma, RSpec, Cucumber, Capybara, Database Cleaner and SimpleCov. See the [Gemfile](Gemfile) and lockfile for dependencies. CI uses actions/checkout, ruby/setup-ruby and actions/upload-artifact.
 
 DeepSeek assisted with initial application development. OpenAI Codex reviewed the specification and implementation, added filters and workflow safeguards, revised the UI, tests, seeds and CI/deployment configuration, ran local checks and assisted with documentation and the video script. Codex also assembled the demo from local browser captures with Microsoft David text-to-speech narration. The author is responsible for originality, correctness and submission.
+
+## Submission evidence
+
+The [repository index](https://github.com/arjun-bomma/CUHK-Facility-Maintenance-SW-Project#submission-evidence) records the grading commit and its workflow permalink once the run completes.
