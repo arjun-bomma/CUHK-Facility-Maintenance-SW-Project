@@ -26,3 +26,15 @@ Feature: Reporter submits and tracks maintenance requests
     When "alice@example.com" signs in
     And they reopen the request "Broken AC"
     Then the request "Broken AC" has status "reopened"
+    And the page shows "Issue fixed and verified by the team."
+    And the page shows "Unassigned"
+
+  Scenario: Narrow my dashboard by facility, priority and status
+    When "alice@example.com" signs in
+    And they submit a request "Light A" with priority "high" at facility "University Library"
+    And they submit a request "Light B" with priority "high" at facility "Sports Centre"
+    And they submit a request "Light C" with priority "low" at facility "University Library"
+    And they filter for high priority reported library requests
+    Then the page shows "Light A"
+    And the page does not show "Light B"
+    And the page does not show "Light C"

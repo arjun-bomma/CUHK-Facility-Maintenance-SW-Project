@@ -10,3 +10,7 @@ node_modules
 vendor/bundle
 .env
 .env.*
+
+.bundle
+config/master.key
+config/credentials/*.key

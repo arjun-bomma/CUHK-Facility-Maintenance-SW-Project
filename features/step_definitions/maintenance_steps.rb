@@ -128,3 +128,11 @@ end
 Then(/^they are told access is forbidden$/) do
   expect(page.status_code).to eq(403)
 end
+
+When("they filter for high priority reported library requests") do
+  visit "/requests"
+  select "University Library", from: "facility_id"
+  select "High", from: "priority"
+  select "Reported", from: "status"
+  click_button "Filter"
+end

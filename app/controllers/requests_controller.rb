@@ -2,7 +2,9 @@ class RequestsController < ApplicationController
   before_action :require_reporter, only: %i[new create]
 
   def index
-    @requests = scoped_requests
+    @facilities = Facility.order(:name) if current_user.reporter?
+    @requests = scoped_requests.includes(:facility)
+                .by_facility(params[:facility_id])
                 .by_status(params[:status])
                 .by_priority(params[:priority])
                 .matching(params[:q])
@@ -34,26 +36,29 @@ class RequestsController < ApplicationController
     end
   end
 
+  rescue_from ActiveRecord::StaleObjectError do
+    redirect_to requests_path, alert: "This request changed. Refresh and try again."
+  end
+
   def edit
     @request = find_visible_request
     return if performed?
 
-    unless current_user.reporter? && @request.status == "reported"
-      return render_forbidden
-    end
+    return render_forbidden unless current_user.reporter? && @request.status == "reported"
+
+    @facilities = Facility.order(:name)
   end
 
   def update
     @request = find_visible_request
     return if performed?
 
-    unless current_user.reporter? && @request.status == "reported"
-      return render_forbidden
-    end
+    return render_forbidden unless current_user.reporter? && @request.status == "reported"
 
     if @request.update(request_params)
       redirect_to request_path(@request), notice: "Request updated."
     else
+      @facilities = Facility.order(:name)
       render :edit, status: :unprocessable_content
     end
   end
@@ -101,6 +106,6 @@ class RequestsController < ApplicationController
   end
 
   def request_params
-    params.require(:maintenance_request).permit(:title, :description, :priority, :facility_id)
+    params.expect(maintenance_request: [:title, :description, :priority, :facility_id])
   end
 end

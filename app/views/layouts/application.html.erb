@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <title>CUHK Facility Maintenance</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,8 +25,9 @@
   </header>
 
   <main class="container">
+    <p class="demo">CSCI 3100 course demo · Unofficial · Use fictional data only</p>
     <% if notice.present? %><div class="flash flash--notice"><%= notice %></div><% end %>
-    <% if alert.present? %><div class="flash flash--alert"><%= alert %></div><% end %>
+    <% if alert.present? %><div role="alert" class="flash flash--alert"><%= alert %></div><% end %>
     <%= yield %>
   </main>
 </body>

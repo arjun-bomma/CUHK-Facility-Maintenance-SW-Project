@@ -4,10 +4,11 @@
 </div>
 
 <%= form_with url: facility_path(@facility), method: :get, class: "filters" do |f| %>
-  <%= f.select :status, options_for_select([["All statuses", ""]] + MaintenanceRequest::STATUSES.map { |s| [s.titleize, s] }, params[:status]) %>
-  <%= f.select :priority, options_for_select([["All priorities", ""]] + MaintenanceRequest::PRIORITIES.map { |p| [p.titleize, p] }, params[:priority]) %>
-  <%= f.search_field :q, value: params[:q], placeholder: "Search title or description" %>
-  <%= f.submit "Filter", class: "btn" %>
+  <%= f.select :status, options_for_select([["All statuses", ""]] + MaintenanceRequest::STATUSES.map { |s| [s.titleize, s] }, params[:status]), {}, aria: { label: "Status" } %>
+  <%= f.select :priority, options_for_select([["All priorities", ""]] + MaintenanceRequest::PRIORITIES.map { |p| [p.titleize, p] }, params[:priority]), {}, aria: { label: "Priority" } %>
+  <%= f.search_field :q, aria: { label: "Search requests" }, value: params[:q], placeholder: "Search title or description" %>
+  <%= f.submit "Filter", class: "btn btn--primary" %>
+  <%= link_to "Clear", request.path %>
 <% end %>
 
 <% if @requests.any? %>

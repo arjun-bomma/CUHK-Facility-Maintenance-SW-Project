@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_000004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_000001) do
   create_table "facilities", force: :cascade do |t|
     t.string "name", null: false
     t.string "code", null: false
@@ -33,6 +33,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_000004) do
     t.integer "resolved_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "lock_version", default: 0, null: false
     t.index ["assignee_id"], name: "index_maintenance_requests_on_assignee_id"
     t.index ["facility_id"], name: "index_maintenance_requests_on_facility_id"
     t.index ["priority"], name: "index_maintenance_requests_on_priority"

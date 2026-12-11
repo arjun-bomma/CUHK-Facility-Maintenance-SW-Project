@@ -18,6 +18,8 @@ end
 puts "Seeding users..."
 def seed_user(email:, name:, role:, facility: nil)
   u = User.find_or_initialize_by(email: email)
+  return u if u.persisted?
+
   u.name = name
   u.role = role
   u.facility = facility
@@ -34,17 +36,19 @@ puts "Seeding requests..."
 
 # Build a request and walk it through the real state machine so the audit trail is realistic.
 def seed_request(reporter:, facility:, title:, description:, priority:, assignee: nil, resolve: false, reopen: false)
+  existing = MaintenanceRequest.find_by(reporter: reporter, facility: facility, title: title)
+  return existing if existing
+
   req = MaintenanceRequest.new(
     reporter: reporter, facility: facility, title: title,
     description: description, priority: priority, status: "reported"
   )
   req.save!
-  req.assign!(assignee) if assignee && resolve
-  req.assign!(assignee) if assignee && !resolve && !reopen
+  raise "Assignment failed" if assignee && !req.assign!(assignee)
   if resolve
-    req.resolve!(assignee, "Issue inspected and fixed by the facilities team.")
+    raise "Resolution failed" unless req.resolve!(assignee, "Issue inspected and fixed by the facilities team.")
   end
-  req.reopen!(reporter) if reopen
+  raise "Reopen failed" if reopen && !req.reopen!(reporter)
   req
 end
 

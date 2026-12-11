@@ -21,3 +21,4 @@ Feature: Staff triage and resolve requests
     When "library.staff@cuhk.edu.hk" signs in
     And they try to resolve "Broken AC" with note "short"
     Then the request "Broken AC" has status "assigned"
+    And the page shows "Resolution note (10+ chars) is required"

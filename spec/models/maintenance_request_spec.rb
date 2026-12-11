@@ -40,6 +40,42 @@ RSpec.describe MaintenanceRequest, type: :model do
   end
 
   describe "state machine" do
+    it "rejects stale work without duplicating history" do
+      req = build_request
+      req.save!
+      stale = described_class.find(req.id)
+      expect(req.assign!(lib_staff)).to be(true)
+      expect(stale.assign!(lib_staff)).to be(false)
+      expect(req.status_changes.count).to eq(1)
+    end
+
+    it "protects stored history and disallows direct state updates" do
+      req = build_request
+      req.save!
+      expect(req.update(status: "assigned")).to be(false)
+      req.reload.assign!(lib_staff)
+      row = req.status_changes.first
+      expect { row.update!(note: "tampered") }.to raise_error(ActiveRecord::ReadOnlyRecord)
+      expect { row.destroy! }.to raise_error(ActiveRecord::ReadOnlyRecord)
+      expect(req.destroy).to be(false)
+    end
+
+    it "checks facility, trims notes and retains the original fix after reassignment" do
+      req = build_request
+      req.save!
+      req.assign!(lib_staff)
+      expect(req.resolve!(sports_staff, "Fixed it thoroughly")).to be(false)
+      [nil, "    123456789  ", ["long enough"]].each do |note|
+        expect(req.resolve!(lib_staff, note)).to be(false)
+      end
+      expect(req.resolve!(lib_staff, "  New fixture  ")).to be(true)
+      expect(req.reopen!(reporter)).to be(true)
+      expect(req.reload.assignee).to be_nil
+      expect(req.assign!(lib_staff)).to be(true)
+      expect(req.status_changes.pluck(:to_status)).to eq(%w[assigned resolved reopened assigned])
+      expect(req.status_changes.find_by!(to_status: "resolved").note).to eq("New fixture")
+    end
+
     it "assigns a reported request to a same-facility staff member" do
       req = build_request
       req.save!

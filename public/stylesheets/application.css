@@ -100,3 +100,31 @@ textarea { resize: vertical; }
 .empty { color: var(--muted); }
 .muted { color: var(--muted); font-size: 0.9rem; }
 hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+body { overflow-wrap: anywhere; }
+:root { --primary: #245693; --muted: #535f72; }
+.topbar { border-top: 4px solid var(--primary); }
+.topbar__inner, .nav, .pagehead { flex-wrap: wrap; gap: 12px; }
+.topbar__inner { height: auto; min-height: 62px; padding-block: 12px; }
+.demo { font-size: .86rem; margin: 0 0 20px; color: var(--muted); }
+.filters, .card, .table { box-shadow: 0 3px 12px #172b490a; }
+.filters { background: white; padding: 14px; border-radius: 10px; border: 1px solid var(--border); }
+a { color: var(--primary); }
+:focus-visible { outline: 3px solid #367ac7; outline-offset: 3px; }
+.table tbody tr:hover { background: #f4f8ff; }
+.table td:first-child { font-weight: 600; }
+.resolve { display: grid; min-width: 0; justify-items: start; }
+.prose { white-space: pre-wrap; }
+.timeline li { border-left: 3px solid #b5cce6; padding-left: 14px; }
+@media (max-width: 700px) {
+  .container { padding-inline: 14px; }
+  .filters > *, .filters select { width: 100%; min-width: 0; }
+  .meta { grid-template-columns: 95px 1fr; }
+  .table, .table tbody { display: block; background: transparent; border: 0; }
+  .table thead { position: absolute; clip-path: inset(100%); width: 1px; overflow: hidden; }
+  .table tbody tr { display: flex; flex-wrap: wrap; align-items: center; background: white;
+    border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; padding: 12px; gap: 9px; }
+  .table td { border: none; padding: 0; font-size: .9rem; }
+  .table td:first-child { width: 100%; font-size: 1.05rem; }
+  .table td:last-child { color: var(--muted); }
+}

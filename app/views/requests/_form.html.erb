@@ -1,6 +1,9 @@
 <div class="field">
+  <% if @request.errors.any? %>
+    <div role="alert" class="flash flash--alert"><%= @request.errors.full_messages.to_sentence %></div>
+  <% end %>
   <%= f.label :title %>
-  <%= f.text_field :title, required: true %>
+  <%= f.text_field :title, maxlength: 120, required: true %>
 </div>
 
 <div class="field">

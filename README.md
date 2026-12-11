@@ -1,158 +1,87 @@
 # CUHK Facility Maintenance
 
-A multi-tenant software-as-a-service web application for reporting and tracking
-facility maintenance issues across CUHK facilities. This is the **CSCI 3100
-Course Project (Phase 2)** submission, implementing **Option D — Facility
-Maintenance**.
+CSCI 3100 Fall 2026 · Option D · Arjun Bomma (solo)
 
-- **Stack:** Ruby on Rails 8.1, Ruby 3.3.8, SQLite, RSpec, Cucumber, SimpleCov
-- **Live demo:** *(deployment URL)*
-- **CI status:** [![CI](https://github.com/arjun-bomma/CUHK-Facility-Maintenance-SW-Project/actions/workflows/ci.yml/badge.svg)](https://github.com/arjun-bomma/CUHK-Facility-Maintenance-SW-Project/actions)
+Unofficial course demonstration. Use fictional data only.
 
-## Team
+- [Source repository](https://github.com/arjun-bomma/CUHK-Facility-Maintenance-SW-Project)
+- **Live URL** pending verification.
+- **Submitted SHA and CI run** pending publication. [Workflow history](https://github.com/arjun-bomma/CUHK-Facility-Maintenance-SW-Project/actions/workflows/ci.yml) lists branch runs. Check the head SHA before using a run as evidence.
 
-- **Arjun Bomma** (1155284113) — solo project.
+## What to try
 
-## Overview
+1. As a reporter, submit a title, description, priority and facility. Track only your own reports. Combine facility, priority, status and keyword filters. Edit only in the reported state.
+2. As Library staff, find the request in your facility queue and assign it to yourself. Try resolving with “short”. The request stays assigned. Supply at least ten characters after trimming. Any staff member of that facility may resolve an assigned request.
+3. As the original reporter, reopen a resolved issue. The old note remains in history, the assignee clears and staff can assign it again. Try the Library ticket URL as Sports staff to see a 404.
 
-Two roles use the system:
+## Local setup
 
-| Role | Capabilities |
-|------|--------------|
-| **Reporter** | Submit a maintenance request to any facility, track its status, edit it while still unassigned, and reopen their own resolved requests. |
-| **Staff** | Belong to exactly one facility, see that facility's queue, assign requests to themselves, and resolve them with a mandatory resolution note. |
+Use Ruby 3.3.8, Bundler 2.5.22 and native build tools (RubyInstaller with Devkit on Windows, or build-essential and libyaml-dev on Ubuntu). Rails components 8.1.4.1, Puma 6.6.1 and sqlite3 gem 2.10.2 are locked in [Gemfile.lock](Gemfile.lock). Start with RAILS_ENV and DATABASE_URL unset.
 
-A request moves through the lifecycle
-`reported → assigned → resolved → reopened → assigned → …`, and every transition
-is recorded in an append-only audit log.
-
-### Core user stories
-
-1. As a **reporter**, I can submit a maintenance request (title, description,
-   facility, priority) and track its status over time.
-2. As a **staff** member, I can view my facility's queue, filter/search it,
-   assign a request to myself, and resolve it with a note.
-3. As a **reporter**, I can reopen my own resolved request if the fix was not
-   satisfactory.
-
-### Business rules (beyond CRUD)
-
-1. **Mandatory resolution note** — a request can only be resolved with a
-   resolution note of at least 10 characters.
-2. **Facility-scoped authority** — staff can only assign/resolve requests that
-   belong to their own facility (enforced in the model *and* the controller).
-3. **Reporter-only reopen** — only the original reporter may reopen, and only
-   from the `resolved` state.
-4. **Immutable audit trail** — status changes are append-only and never
-   editable or deletable.
-5. **Organization isolation** — reporters see only their own requests; staff see
-   only their facility's queue. Direct URL access to another tenant's record
-   returns `404`.
-
-## Security
-
-- **Authentication** uses PBKDF2-SHA256 (210,000 iterations, per-user salt) via
-  Ruby's standard `OpenSSL` library — no native `bcrypt` dependency.
-- **Authorization** is enforced server-side in every controller action, not just
-  in the view layer.
-
-## Getting started
-
-### Prerequisites
-
-- Ruby **3.3.8** (see `.ruby-version`)
-- Bundler
-
-### Setup
-
-```sh
+~~~sh
 git clone https://github.com/arjun-bomma/CUHK-Facility-Maintenance-SW-Project.git
 cd CUHK-Facility-Maintenance-SW-Project
 bundle install
-bin/rails db:prepare
-bin/rails db:seed
-bin/rails server
-```
+bundle exec ruby bin/rails db:prepare
+bundle exec ruby bin/rails db:seed
+bundle exec ruby bin/rails server
+~~~
 
-Open <http://localhost:3000>.
+Open <http://localhost:3000>. For an existing checkout run db:prepare before starting to apply the lock_version migration. On Windows, if strscan.so is locked, run `bundle check` to see if the dependencies are already available. Use a clean Ruby environment if dependencies are missing.
 
-### Demo accounts (password: `password123`)
+### Fictional demo logins
 
-| Role | Email | Facility |
-|------|-------|----------|
-| Reporter | `reporter@example.com` | — |
-| Staff | `library.staff@cuhk.edu.hk` | University Library |
-| Staff | `sports.staff@cuhk.edu.hk` | Sports Centre |
+All three accounts use the demo password `password123`.
 
-## Tests
+| Role | Email | Access |
+| --- | --- | --- |
+| Reporter | reporter@example.com | Own reports across facilities |
+| Staff | library.staff@cuhk.edu.hk | University Library |
+| Staff | sports.staff@cuhk.edu.hk | Sports Centre |
 
-```sh
-# Unit + request specs
+Fresh seeds create two facilities, three accounts, four tickets (one per state) and six changes. Repeating the seed skips existing emails and matching reporter/facility/title combinations. It does not reset progress or passwords.
+
+## Tests and evidence
+
+In a separate terminal set `$env:RAILS_ENV = 'test'` in PowerShell or `export RAILS_ENV=test` on Linux/macOS. Use the separate test database without seeds. Run these sequentially to avoid SQLite writer contention.
+
+~~~sh
+bundle exec ruby bin/rails db:migrate
 bundle exec rspec
+bundle exec cucumber --publish-quiet
+~~~
 
-# Acceptance (Cucumber)
-bundle exec cucumber
+Local Windows run on a fresh test database with the frozen bundle
+- RSpec Core 3.13.7 — **39 examples, 0 failures**.
+- Cucumber 9.2.1 with cucumber-rails 3.1.1 and Capybara Rack::Test — **8 scenarios, 78 steps passed**.
+- RSpec alone — **95.56% line coverage (237/248)**. [SimpleCov 0.22 configuration](spec/rails_helper.rb) starts before Rails, tracks all 11 Ruby files under `app/**/*.rb` including unloaded files, and enforces 80%. Open `coverage/index.html` after RSpec. This excludes ERB, CSS, configuration and acceptance execution.
 
-# Everything (runs both suites)
-bundle exec rake test
-```
+| Rule | Evidence |
+| --- | --- |
+| Submission, filtering and reopen | [Reporter acceptance](features/reporter_workflow.feature) |
+| Assignment and mandatory note | [Staff acceptance](features/staff_workflow.feature) |
+| Separate facilities and reporters | [Access scenarios](features/permissions.feature) |
+| Login, logout, forged fields and direct requests | [Request tests](spec/requests/requests_authorization_spec.rb) |
+| Transitions, stale writes and audit protection | [Model tests](spec/models/maintenance_request_spec.rb) |
 
-### Coverage
+### Test-first iteration during final review
 
-Coverage is measured with **SimpleCov** (enabled in `spec/rails_helper.rb`) and
-the suite enforces **≥ 80% line coverage** for application code. After running
-RSpec, open `coverage/index.html` to inspect the report.
+A reporter with issues in multiple buildings needs to isolate one facility.
+The new example `filters personal requests by facility` failed before implementation
+(seed 3922, one example, one failure). Selecting the Library still returned “Gym noise”.
+The fix adds a dashboard selector and chains the model's by_facility filter onto the
+already authorized relation in RequestsController. The next full run passed all 33
+examples at that stage. A subsequent Cucumber scenario combines facility, priority
+and status. This is the observed review iteration. Earlier test-writing order is unverified.
 
-## Test strategy
+## Architecture and limits
 
-- **RSpec (unit + request):** model validations, the state machine and its
-  failure paths (missing note, wrong facility, wrong actor, wrong state), and
-  request specs that drive authorization, organization isolation, and direct
-  URL access (expecting `403`/`404`).
-- **Cucumber (acceptance):** the reporter submission/tracking workflow, the
-  staff assign/resolve workflow, the "resolution note required" business rule,
-  and cross-facility isolation from a user's point of view.
+Rails MVC controllers enforce login and scope each record to its reporter or staff facility. Passwords use salted PBKDF2-HMAC-SHA256. MaintenanceRequest checks actor and state, uses optimistic locking and writes a transition and its history in one transaction. The timeline starts with creation and displays actor, time and any resolution note. Persisted StatusChange records are read-only through ordinary model updates and destroys. Privileged SQL and bulk writes can bypass application controls.
 
-### One BDD iteration (TDD/BDD loop)
+The proposal anticipated PostgreSQL. This implementation uses SQLite, permitted by the specification, for one demo instance. PostgreSQL is unconfigured. Data persists locally under storage. Ephemeral cloud storage can reset on restart or redeploy. Shared demo credentials, no account recovery, no notifications and no rate limiting make this unsuitable for real reports. See [deployment checks](DEPLOYMENT.md) and [video script](VIDEO_SCRIPT.md).
 
-For the resolution-note rule we followed a red-green-refactor loop:
+## Credits and assistance
 
-1. **Red** — wrote a failing Cucumber scenario
-   `Resolution requires a sufficiently detailed note` and a failing RSpec
-   example `rejects resolution without a long enough note`.
-2. **Green** — implemented `MaintenanceRequest#resolve!` to reject notes shorter
-   than 10 characters, and the controller guard that surfaces the error.
-3. **Refactor** — extracted the transition logic into a single
-   `transition` helper that every state change shares, so each transition always
-   writes its audit row atomically.
+The application uses Rails conventions, Ruby OpenSSL, SQLite, Puma, RSpec, Cucumber, Capybara, Database Cleaner and SimpleCov. See the [Gemfile](Gemfile) and lockfile for dependencies. CI uses actions/checkout, ruby/setup-ruby and actions/upload-artifact.
 
-## Deployment
-
-The app is containerized (`Dockerfile`) and configured for Render
-(`render.yaml`). On Render, "New + Blueprint" and point it at this repository;
-the SQLite database lives on the instance's disk (suitable for a demo). The
-`/up` endpoint serves as the health check.
-
-## Limitations
-
-- Single sign-in session per user; no email verification or password reset.
-- No real-time notifications (e.g., email on assignment).
-- SQLite is fine for a single-node demo; a multi-instance deployment would use
-  PostgreSQL.
-- Requests cannot be cancelled/closed without resolving them first.
-
-## Versions
-
-- Ruby 3.3.8
-- Rails 8.1.4.1
-- SQLite 3 (via `sqlite3` gem 2.10.x)
-- RSpec 3.13 / rspec-rails 7.x, Cucumber 3.x / cucumber-rails 3.x, SimpleCov 0.22
-
-## AI assistance disclosure
-
-This project was developed with the assistance of an AI coding agent. The AI
-helped scaffold the application structure, implement models/controllers/views,
-draft the test suites, and troubleshoot the local toolchain (Ruby, native gem
-compilation, and the Windows sandbox). All requirements, domain rules, and test
-scenarios were reviewed and verified against the project specification by the
-author, who remains responsible for the final submission.
+DeepSeek assisted with initial application development. OpenAI Codex reviewed the specification and implementation, added filters and workflow safeguards, revised the UI, tests, seeds and CI/deployment configuration, ran local checks and assisted with documentation and the video script. The author is responsible for originality, correctness and submission.

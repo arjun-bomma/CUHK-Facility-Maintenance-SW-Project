@@ -8,7 +8,7 @@ class MaintenanceRequest < ApplicationRecord
   belongs_to :reporter, class_name: "User"
   belongs_to :assignee, class_name: "User", optional: true
   belongs_to :resolved_by, class_name: "User", optional: true
-  has_many :status_changes, dependent: :destroy
+  has_many :status_changes, dependent: :restrict_with_error
 
   validates :title, presence: true, length: { maximum: 120 }
   validates :description, presence: true
@@ -19,6 +19,9 @@ class MaintenanceRequest < ApplicationRecord
   validates :resolution_note, presence: true, length: { minimum: MIN_RESOLUTION_NOTE_LENGTH },
             if: -> { status == "resolved" }
 
+  validate :status_requires_transition, on: :update
+
+  scope :by_facility, ->(id) { id.present? ? where(facility_id: id) : all }
   scope :by_status,    ->(s) { s.present? ? where(status: s) : all }
   scope :by_priority,  ->(p) { p.present? ? where(priority: p) : all }
   scope :matching,     ->(q) { q.present? ? where("title LIKE :q OR description LIKE :q", q: "%#{q}%") : all }
@@ -27,8 +30,7 @@ class MaintenanceRequest < ApplicationRecord
 
   # --------------------------------------------------------------------------
   # State machine. Each method enforces a valid transition AND records an
-  # immutable StatusChange audit row. Callers are responsible for the
-  # *authorization* checks (role + facility/ownership) before invoking these.
+  # read-only StatusChange row. Check authority here as well as at the HTTP boundary.
   # --------------------------------------------------------------------------
 
   def assign!(staff)
@@ -41,7 +43,7 @@ class MaintenanceRequest < ApplicationRecord
   def resolve!(staff, note)
     return false unless status == "assigned"
     return false unless staff&.staff? && staff.facility_id == facility_id
-    return false if note.blank? || note.strip.length < MIN_RESOLUTION_NOTE_LENGTH
+    return false unless note.is_a?(String) && note.strip.length >= MIN_RESOLUTION_NOTE_LENGTH && note.present?
 
     transition(to: "resolved", actor: staff, note: note.strip) do
       self.resolution_note = note.strip
@@ -55,6 +57,7 @@ class MaintenanceRequest < ApplicationRecord
     return false unless user&.reporter? && user.id == reporter_id
 
     transition(to: "reopened", actor: user) do
+      self.assignee = nil
       self.resolution_note = nil
       self.resolved_by = nil
       self.resolved_at = nil
@@ -67,16 +70,24 @@ class MaintenanceRequest < ApplicationRecord
 
   private
 
+  def status_requires_transition
+    errors.add(:status, "must use a workflow action") if will_save_change_to_status? && !@transitioning
+  end
+
   def transition(to:, actor:, note: nil)
+    @transitioning = true
     from = status
-    transaction do
+    transaction(requires_new: true) do
       self.status = to
       yield
       save!
       status_changes.create!(actor: actor, from_status: from, to_status: to, note: note)
     end
     true
-  rescue ActiveRecord::RecordInvalid
+  rescue ActiveRecord::RecordInvalid, ActiveRecord::StaleObjectError
+    reload
     false
+  ensure
+    @transitioning = false
   end
 end

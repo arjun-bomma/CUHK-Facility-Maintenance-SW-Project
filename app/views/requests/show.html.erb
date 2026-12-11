@@ -12,11 +12,11 @@
   </dl>
 
   <h2>Description</h2>
-  <p><%= simple_format(@request.description) %></p>
+  <p class="prose"><%= @request.description %></p>
 
   <% if @request.resolution_note.present? %>
     <h2>Resolution</h2>
-    <p><%= simple_format(@request.resolution_note) %></p>
+    <p class="prose"><%= @request.resolution_note %></p>
   <% end %>
 </div>
 
@@ -31,6 +31,7 @@
 
   <% if current_user.staff? && @request.status == "assigned" %>
     <%= form_with url: resolve_request_path(@request), method: :post, class: "resolve" do |f| %>
+      <%= f.label :resolution_note, "Resolution note (min 10 characters)" %>
       <%= f.text_area :resolution_note, rows: 3, placeholder: "Resolution note (min 10 characters)", required: true %>
       <%= f.submit "Resolve", class: "btn btn--primary" %>
     <% end %>
@@ -42,16 +43,13 @@
 </div>
 
 <h2>Status history</h2>
-<% if @request.status_changes.any? %>
-  <ol class="timeline">
-    <% @request.status_changes.each do |c| %>
+<ol class="timeline">
+    <li><strong>Reported</strong> by <%= @request.reporter.name %> &middot; <%= time_ago_in_words(@request.created_at) %> ago</li>
+    <% @request.status_changes.includes(:actor).each do |c| %>
       <li>
         <strong><%= c.from_status.titleize %> &rarr; <%= c.to_status.titleize %></strong>
         by <%= c.actor.name %> &middot; <%= time_ago_in_words(c.created_at) %> ago
         <% if c.note.present? %><p class="timeline__note"><%= c.note %></p><% end %>
       </li>
     <% end %>
-  </ol>
-<% else %>
-  <p class="empty">No status changes yet.</p>
-<% end %>
+</ol>

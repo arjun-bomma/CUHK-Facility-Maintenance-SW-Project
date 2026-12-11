@@ -17,6 +17,7 @@ module CuhkFacilityMaintenance
     # This app has no ActionMailer/Mailbox/Text/ActiveStorage/Cable.
     config.autoload_lib(ignore: %w[assets tasks])
 
+    config.filter_parameters += %i[password password_digest secret token]
     config.time_zone = "Hong Kong"
     config.active_record.default_timezone = :local
   end

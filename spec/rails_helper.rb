@@ -3,6 +3,8 @@
 # did) yields 0% coverage when the app is eager-loaded.
 require "simplecov"
 SimpleCov.start "rails" do
+  track_files "app/**/*.rb"
+  add_filter { |file| !file.filename.start_with?(File.expand_path("../app", __dir__) + "/") }
   add_filter "/spec/"
   add_filter "/features/"
   add_filter "/config/"

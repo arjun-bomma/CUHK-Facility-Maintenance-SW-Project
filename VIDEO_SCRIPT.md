@@ -1,61 +1,39 @@
-# Demo Video Script (target 2–3 minutes)
+# Demo script · 2 minutes 40 seconds
 
-**Setup before recording:** log in to the deployed app with a clean browser
-profile. Have the three demo accounts ready (password `password123`):
+Prepare the submitted deployment signed out, the three fictional logins in README and a unique ticket title. Keep the address bar visible. Use password123 for each demo account.
 
-- Reporter: `reporter@example.com`
-- Library staff: `library.staff@cuhk.edu.hk`
-- Sports staff: `sports.staff@cuhk.edu.hk`
+## 0:00–0:15 · Introduce the problem
 
----
+“This unofficial CSCI 3100 demo lets students track maintenance problems across campus. Each facility has a separate staff queue. I’ll follow one report from submission through a second repair request.”
 
-## 1. Intro (0:00–0:15)
+## 0:15–0:45 · Submit and track
 
-> "This is my CSCI 3100 course project — a multi-tenant Facility Maintenance
-> app built with Ruby on Rails. Students and staff can report broken facilities,
-> and each facility's maintenance team can triage and resolve them."
+Sign in as reporter@example.com. Choose New request. Enter “Library pipe leak B12”, University Library, High and “Water is dripping under the sink beside room B12.” Submit and copy the detail URL.
 
-## 2. Reporter submits a request (0:15–0:45)
+“The ticket starts as Reported. I can edit my own report while it waits for assignment.” Open Requests, select University Library, High and Reported, then Filter. Show the matching ticket.
 
-1. Sign in as `reporter@example.com`.
-2. Click **New request**.
-3. Fill: title "Leaking pipe in the washroom", facility "University Library",
-   priority "High", description.
-4. Submit → show the request page with the **reported** badge.
+## 0:45–1:25 · Demonstrate a rejected action
 
-## 3. Reporter tracks + can't resolve (0:45–1:05)
+Sign out. Sign in as library.staff@cuhk.edu.hk. Open the new ticket and click Assign to me. Enter “short” and click Resolve.
 
-1. Show **My Requests** list (only this reporter's own requests).
-2. Open the request → point out there is **no resolve button** for a reporter
-   (staff-only action).
+“The server rejected my five-character note. The status is still Assigned and the history has no resolution entry.”
 
-## 4. Staff assigns + resolves (1:05–1:45)
+Enter “Replaced the seal and tested for leaks.” Click Resolve. Show Resolved, the history, staff name and saved note.
 
-1. Sign out, sign in as `library.staff@cuhk.edu.hk`.
-2. Show the **University Library Queue** (only Library requests — isolation).
-3. Open the "Leaking pipe" request → click **Assign to me** → status **assigned**.
-4. Type a resolution note and click **Resolve** → status **resolved**.
-5. Scroll to **Status history** and show the audit trail
-   (`reported → assigned → resolved`).
+## 1:25–1:55 · Reopen
 
-## 5. Business rule: note required (1:45–2:00)
+Sign out. Sign in as reporter@example.com. Paste the copied URL. Click Reopen.
 
-1. Open another assigned request and try to resolve with a one-word note.
-2. Show that it stays **assigned** (mandatory ≥10-character note).
+“Suppose the pipe leaks again. As the original reporter I can reopen the ticket. It is unassigned again, and the first repair note is still available in the history.”
 
-## 6. Reopen (2:00–2:20)
+## 1:55–2:25 · Prove facility isolation
 
-1. Sign out, sign in as `reporter@example.com`.
-2. Open the "Leaking pipe" request → click **Reopen** → status **reopened**.
+Sign out and sign in as sports.staff@cuhk.edu.hk. Show the Sports Centre queue. Paste the Library URL.
 
-## 7. Isolation demo (2:20–2:40)
+“This account can see Sports Centre work. Even with the exact Library link, the server returns a 404 and reveals no ticket details.”
 
-1. Sign in as `sports.staff@cuhk.edu.hk`.
-2. Show the **Sports Centre** queue — no Library requests appear.
-3. (Optional) try opening a Library request URL directly → **404**.
+## 2:25–2:40 · Close
 
-## 8. Wrap-up (2:40–3:00)
+Show the test summary for the submitted revision.
 
-> "The app enforces role-based access control and facility-level isolation
-> server-side, tracks the full request lifecycle with an immutable audit trail,
-> and is covered by RSpec and Cucumber test suites with an 80% coverage gate."
+“RSpec checks direct requests and state changes. Cucumber drives the user workflows, including the rejected resolution. SimpleCov enforces an 80 percent application Ruby line coverage threshold.”

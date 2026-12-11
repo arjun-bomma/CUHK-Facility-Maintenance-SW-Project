@@ -8,8 +8,6 @@ services:
     envVars:
       - key: RAILS_ENV
         value: production
-      - key: RAILS_MASTER_KEY
-        sync: false
       - key: SECRET_KEY_BASE
         generateValue: true
       - key: RAILS_SERVE_STATIC_FILES

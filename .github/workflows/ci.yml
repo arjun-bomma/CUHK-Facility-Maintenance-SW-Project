@@ -2,12 +2,17 @@ name: CI
 
 on:
   push:
-    branches: [ main, master ]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    env:
+      RAILS_ENV: test
+      BUNDLE_FROZEN: "true"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -15,19 +20,23 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3"
-
-      - name: Add Linux platform to the lockfile
-        run: bundle lock --add-platform x86_64-linux
+          ruby-version: "3.3.8"
 
       - name: Install dependencies
         run: bundle install --jobs 4 --retry 3
 
       - name: Prepare test database
-        run: bundle exec rails db:test:prepare
+        run: bundle exec ruby bin/rails db:migrate
 
       - name: Run RSpec
         run: bundle exec rspec
 
       - name: Run Cucumber
-        run: bundle exec cucumber
+        run: bundle exec cucumber --publish-quiet
+
+      - name: Save coverage for this commit
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ github.sha }}
+          path: coverage/
+          if-no-files-found: error

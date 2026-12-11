@@ -8,6 +8,56 @@ RSpec.describe "Requests authorization", type: :request do
   let(:lib_staff)   { create_user(name: "Lib Staff", email: "libstaff@example.com", role: "staff", facility: library) }
   let(:sports_staff){ create_user(name: "Spo Staff", email: "spostaff@example.com", role: "staff", facility: sports) }
 
+  describe "direct requests" do
+    let!(:ticket) { create_request(title: "Keypad", description: "Broken", facility: library, reporter: alice) }
+
+    it "rejects forged ownership, assignment and state on edit and reports invalid input" do
+      sign_in alice
+      sports # Create the second facility before rendering the form.
+      get edit_request_path(ticket)
+      expect(response.body).to include("Sports")
+      patch request_path(ticket), params: { maintenance_request: { title: "" } }
+      expect(response).to have_http_status(422)
+      expect(response.body).to include("Title")
+      patch request_path(ticket), params: { maintenance_request: {
+        title: "New keypad", reporter_id: bob.id, status: "assigned", assignee_id: lib_staff.id
+      } }
+      expect(ticket.reload.attributes.values_at("title", "reporter_id", "status", "assignee_id"))
+        .to eq(["New keypad", alice.id, "reported", nil])
+      ticket.assign!(lib_staff)
+      patch request_path(ticket), params: { maintenance_request: { facility_id: sports.id } }
+      expect(response).to have_http_status(403)
+      expect(ticket.reload.facility).to eq(library)
+    end
+
+    it "rejects foreign queues and resolution even with forged filters" do
+      ticket.assign!(lib_staff)
+      sign_in sports_staff
+      get facility_path(sports)
+      expect(response).to have_http_status(200)
+      get facility_path(library)
+      expect(response).to have_http_status(404)
+      get requests_path, params: { facility_id: library.id, q: "Keypad" }
+      expect(response.body).not_to include("Keypad</a>")
+      post resolve_request_path(ticket), params: { resolution_note: "Replaced keypad" }
+      expect(response).to have_http_status(404)
+      expect(ticket.reload.status).to eq("assigned")
+      expect(ticket.status_changes.count).to eq(1)
+    end
+
+    it "denies another reporter a resolved ticket and requires login after logout" do
+      ticket.assign!(lib_staff)
+      ticket.resolve!(lib_staff, "Replaced keypad")
+      sign_in bob
+      post reopen_request_path(ticket)
+      expect(response).to have_http_status(404)
+      delete logout_path
+      post reopen_request_path(ticket)
+      expect(response).to redirect_to(login_path)
+      expect(ticket.reload.status).to eq("resolved")
+    end
+  end
+
   describe "authentication" do
     it "redirects anonymous users to the login page" do
       get requests_path
@@ -130,6 +180,13 @@ RSpec.describe "Requests authorization", type: :request do
       create_request(title: "Done issue", description: "x", priority: "low",
                      status: "resolved", facility: library, reporter: alice,
                      resolution_note: "Fixed it completely")
+    end
+
+    it "filters personal requests by facility" do
+      create_request(title: "Gym noise", description: "x", priority: "low", facility: sports, reporter: alice)
+      get requests_path, params: { facility_id: library.id }
+      expect(response.body).to include("Open issue")
+      expect(response.body).not_to include("Gym noise")
     end
 
     it "filters by status" do
