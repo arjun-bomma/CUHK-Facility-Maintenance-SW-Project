@@ -5,8 +5,8 @@ CSCI 3100 Fall 2026 · Option D · Arjun Bomma (solo)
 Unofficial course demonstration. Use fictional data only.
 
 - [Source repository](https://github.com/arjun-bomma/CUHK-Facility-Maintenance-SW-Project)
-- **Live URL** pending verification.
-- **Submitted SHA and CI run** pending publication. [Workflow history](https://github.com/arjun-bomma/CUHK-Facility-Maintenance-SW-Project/actions/workflows/ci.yml) lists branch runs. Check the head SHA before using a run as evidence.
+- [Open the live course demo](https://cuhk-facility-maintenance.onrender.com/login) on Render Free. The first request after inactivity may take a minute. Demo changes may reset when the instance restarts.
+- [Passing GitHub Actions run for the demonstrated application](https://github.com/arjun-bomma/CUHK-Facility-Maintenance-SW-Project/actions/runs/48782764510) at commit `a4ac3b5d7375d88633d7fb77221c992b32e3cf29`. RSpec, Cucumber and coverage upload passed.
 
 ## What to try
 
@@ -88,4 +88,4 @@ The proposal anticipated PostgreSQL. This implementation uses SQLite, permitted 
 
 The application uses Rails conventions, Ruby OpenSSL, SQLite, Puma, RSpec, Cucumber, Capybara, Database Cleaner and SimpleCov. See the [Gemfile](Gemfile) and lockfile for dependencies. CI uses actions/checkout, ruby/setup-ruby and actions/upload-artifact.
 
-DeepSeek assisted with initial application development. OpenAI Codex reviewed the specification and implementation, added filters and workflow safeguards, revised the UI, tests, seeds and CI/deployment configuration, ran local checks and assisted with documentation and the video script. The author is responsible for originality, correctness and submission.
+DeepSeek assisted with initial application development. OpenAI Codex reviewed the specification and implementation, added filters and workflow safeguards, revised the UI, tests, seeds and CI/deployment configuration, ran local checks and assisted with documentation and the video script. Codex also assembled the demo from local browser captures with Microsoft David text-to-speech narration. The author is responsible for originality, correctness and submission.
