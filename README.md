@@ -93,4 +93,4 @@ DeepSeek assisted with initial application development. OpenAI Codex reviewed th
 
 ## Submission evidence
 
-The [repository index](https://github.com/arjun-bomma/CUHK-Facility-Maintenance-SW-Project#submission-evidence) records the grading commit and its workflow permalink once the run completes.
+Grading revision [141ddba9a7aa3b6b421318eb113ea267184cf279](https://github.com/arjun-bomma/CUHK-Facility-Maintenance-SW-Project/commit/141ddba9a7aa3b6b421318eb113ea267184cf279) · [Passing GitHub Actions run](https://github.com/arjun-bomma/CUHK-Facility-Maintenance-SW-Project/actions/runs/48786390541).
