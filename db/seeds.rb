@@ -1,5 +1,5 @@
-# Seed two facilities, demo users and requests in every lifecycle state.
-# Demo accounts (password: "password123"):
+# Seed six facilities, demo users and requests in every lifecycle state.
+# Original demo accounts (password: "password123"):
 #   reporter@example.com        (reporter)
 #   library.staff@cuhk.edu.hk   (staff, University Library)
 #   sports.staff@cuhk.edu.hk    (staff, Sports Centre)
@@ -79,5 +79,17 @@ seed_request(
   description: "The stairwell lights flicker every few seconds after dark.",
   priority: "low", assignee: lib_staff, resolve: true, reopen: true
 )
+
+# Keep the original accounts and request IDs stable on existing installations.
+[
+  ["LSK", "Lee Shau Kee Building", "lsk", "Jamie Wong", "Projector loses signal", "The projector in lecture room 2 goes blank every five minutes.", "medium"],
+  ["SCI", "Science Centre", "science", "Taylor Ho", "Cooling failure in teaching lab", "The air conditioner in lab 3 blows warm air even at the lowest setting.", "high"],
+  ["BFC", "Benjamin Franklin Centre", "bfc", "Morgan Lau", "Loose table in the dining area", "The table beside the west entrance wobbles when used.", "low"],
+  ["ENG", "Engineering Building", "engineering", "Casey Lam", "Study room door sticks", "The door to study room 204 catches on the floor when opened.", "medium"]
+].each do |code, name, prefix, staff_name, title, description, priority|
+  facility = Facility.find_or_create_by!(code: code) { |f| f.name = name }
+  seed_user(email: "#{prefix}.staff@example.com", name: staff_name, role: "staff", facility: facility)
+  seed_request(reporter: reporter, facility: facility, title: title, description: description, priority: priority)
+end
 
 puts "Seed complete."

@@ -31,15 +31,19 @@ Open <http://localhost:3000>. For an existing checkout run db:prepare before sta
 
 ### Fictional demo logins
 
-All three accounts use the demo password `password123`.
+All seven accounts use the demo password `password123`.
 
 | Role | Email | Access |
 | --- | --- | --- |
 | Reporter | reporter@example.com | Own reports across facilities |
 | Staff | library.staff@cuhk.edu.hk | University Library |
 | Staff | sports.staff@cuhk.edu.hk | Sports Centre |
+| Staff | lsk.staff@example.com | Lee Shau Kee Building |
+| Staff | science.staff@example.com | Science Centre |
+| Staff | bfc.staff@example.com | Benjamin Franklin Centre |
+| Staff | engineering.staff@example.com | Engineering Building |
 
-Fresh seeds create two facilities, three accounts, four tickets (one per state) and six changes. Repeating the seed skips existing emails and matching reporter/facility/title combinations. It does not reset progress or passwords.
+Fresh seeds create six facilities, seven accounts, eight tickets spanning all four states and six changes. Repeating the seed skips existing emails and matching reporter/facility/title combinations. It does not reset progress or passwords.
 
 ## Tests and evidence
 
@@ -52,7 +56,7 @@ bundle exec cucumber --publish-quiet
 ~~~
 
 Local Windows run on a fresh test database with the frozen bundle
-- RSpec Core 3.13.7 — **39 examples, 0 failures**.
+- RSpec Core 3.13.7 — **40 examples, 0 failures**.
 - Cucumber 9.2.1 with cucumber-rails 3.1.1 and Capybara Rack::Test — **8 scenarios, 78 steps passed**.
 - RSpec alone — **95.56% line coverage (237/248)**. [SimpleCov 0.22 configuration](spec/rails_helper.rb) starts before Rails, tracks all 11 Ruby files under `app/**/*.rb` including unloaded files, and enforces 80%. Open `coverage/index.html` after RSpec. This excludes ERB, CSS, configuration and acceptance execution.
 
